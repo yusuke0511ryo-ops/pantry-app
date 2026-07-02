@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="パントリー">
+  <meta name="theme-color" content="#16a34a">
+  <title>パントリー管理</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+</head>
+<body>
+<div id="app">
+
+  <!-- ══ INGREDIENTS VIEW ══════════════════════════════════════════════ -->
+  <div class="view active" id="ingredients-view">
+    <div class="view-header">
+      <h1>🥗 食材管理</h1>
+      <button class="btn btn-primary btn-sm" id="add-ing-btn">＋ 追加</button>
+    </div>
+    <div class="search-wrap ing-search">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="食材を検索..." inputmode="search">
+    </div>
+    <div class="cat-scroll"></div>
+    <div class="ing-list"></div>
+  </div>
+
+  <!-- ══ RECIPES VIEW ══════════════════════════════════════════════════ -->
+  <div class="view" id="recipes-view">
+    <div class="view-header">
+      <h1>👨‍🍳 レシピ</h1>
+      <button class="btn btn-primary btn-sm" id="add-recipe-btn">＋ 追加</button>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="recipe-search" placeholder="レシピを検索..." inputmode="search">
+    </div>
+    <div class="cat-scroll recipe-cat-scroll"></div>
+    <div class="recipe-list"></div>
+  </div>
+
+  <!-- ══ FREEZER VIEW ═══════════════════════════════════════════════════ -->
+  <div class="view" id="freezer-view">
+    <div class="view-header">
+      <h1>🧊 冷凍庫</h1>
+      <button class="btn btn-primary btn-sm" id="add-freezer-btn">＋ 追加</button>
+    </div>
+    <p style="font-size:13px;color:var(--text-sub);margin-bottom:12px">段をタップして開閉できます</p>
+    <div class="freezer-wrap"></div>
+  </div>
+
+  <!-- ══ NUTRITION VIEW ════════════════════════════════════════════════ -->
+  <div class="view" id="nutrition-view">
+    <div class="view-header">
+      <h1>📊 栄養記録</h1>
+      <button type="button" class="target-btn" id="open-targets-btn" title="目標設定">🎯</button>
+    </div>
+    <!-- モード切替 -->
+    <div class="nutrition-mode-toggle">
+      <button type="button" class="nmode-btn active" data-nmode="daily">📅 日次記録</button>
+      <button type="button" class="nmode-btn" data-nmode="weekly">📆 週間計画</button>
+    </div>
+
+    <!-- 日次記録 -->
+    <div id="nutrition-daily">
+      <div class="date-nav">
+        <button type="button" id="date-prev">‹</button>
+        <h2 id="nutrition-date-label"></h2>
+        <button type="button" id="date-next">›</button>
+      </div>
+      <div class="pfc-summary" id="pfc-summary"></div>
+      <div class="meal-log-header">
+        <h3>🍽️ 今日の食事</h3>
+        <button class="btn btn-primary btn-sm" id="add-meal-btn">＋ 追加</button>
+      </div>
+      <div id="meal-log-list"></div>
+    </div>
+
+    <!-- 週間計画 -->
+    <div id="nutrition-weekly" style="display:none">
+      <div id="week-plan-content"></div>
+    </div>
+  </div>
+
+  <!-- ══ BOTTOM NAV ════════════════════════════════════════════════════ -->
+  <nav>
+    <button type="button" class="nav-btn active" data-tab="ingredients">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 3h18v4H3z"/><path d="M3 7v13a1 1 0 001 1h16a1 1 0 001-1V7"/><path d="M9 11h6M9 15h4"/>
+      </svg>
+      <span>食材</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="recipes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2a4 4 0 014 4c0 1.5-.5 2.8-1.4 3.8L21 21H3L9.4 9.8A6 6 0 018 6a4 4 0 014-4z"/>
+      </svg>
+      <span>レシピ</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="freezer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 8h14M5 14h14M12 2v20M9 5l3 3 3-3M9 11l3 3 3-3M9 17l3 3 3-3"/>
+      </svg>
+      <span>冷凍庫</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="nutrition">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 20V10M12 20V4M6 20v-6"/>
+      </svg>
+      <span>栄養</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ══ INGREDIENT MODAL ══════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="ing-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-shrink:0">
+      <h2 style="margin:0" id="ing-modal-title">食材を追加</h2>
+      <button class="btn btn-ghost btn-icon" data-close="ing-modal">✕</button>
+    </div>
+    <div class="modal-inner">
+      <form id="ing-form">
+        <div class="row2">
+          <div class="form-group" style="grid-column:1/-1">
+            <label>食材名 *</label>
+            <input type="text" id="ing-form-name" placeholder="例: 玉ねぎ">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="form-group">
+            <label>数量</label>
+            <input type="number" id="ing-form-qty" value="1" min="0" step="0.1">
+          </div>
+          <div class="form-group">
+            <label>単位</label>
+            <input type="text" id="ing-form-unit" placeholder="個, g, 本...">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="form-group">
+            <label>カテゴリ</label>
+            <select id="ing-form-cat">
+              <option>野菜</option><option>肉・魚</option><option>乳製品</option>
+              <option>調味料</option><option>穀物</option><option>缶詰</option>
+              <option>飲み物</option><option>米・パン</option><option>その他</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>絵文字</label>
+            <input type="text" id="ing-form-emoji" placeholder="🥕">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>残り少ない警告 (この数量以下)</label>
+          <input type="number" id="ing-form-low" value="1" min="0" step="1">
+        </div>
+        <div id="ing-used-recipes" style="display:none;margin-top:8px;padding-top:16px;border-top:1px solid var(--gray-border)"></div>
+      </form>
+    </div>
+    <div class="modal-footer" style="display:flex;gap:8px">
+      <button type="button" class="btn btn-danger w100" id="ing-del-btn" style="display:none">削除</button>
+      <button type="button" class="btn btn-primary w100" id="ing-save-btn">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RECIPE EDIT MODAL ═════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="recipe-edit-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-shrink:0">
+      <h2 style="margin:0" id="re-modal-title">レシピを追加</h2>
+      <button class="btn btn-ghost btn-icon" data-close="recipe-edit-modal">✕</button>
+    </div>
+    <div class="modal-inner">
+      <form id="recipe-edit-form">
+        <div class="form-group">
+          <label>料理名 *</label>
+          <input type="text" id="re-name" placeholder="例: カレーライス">
+        </div>
+
+        <div class="form-group">
+          <label>写真</label>
+          <div id="re-photos-row" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;min-height:90px;align-items:center"></div>
+          <input type="file" id="re-photo-input" accept="image/*" multiple style="display:none">
+        </div>
+
+        <div class="row2">
+          <div class="form-group">
+            <label>カテゴリ</label>
+            <select id="re-category">
+              <option value="">未分類</option>
+              <option>主菜</option><option>副菜</option><option>汁物</option>
+              <option>ご飯・麺</option><option>デザート</option><option>その他</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>人前</label>
+            <input type="number" id="re-servings" value="2" min="1">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>栄養成分（1人前あたり）</label>
+          <div class="pfc-row">
+            <div class="form-group">
+              <label style="color:var(--prot)">P タンパク質 g</label>
+              <input type="number" id="re-protein" placeholder="0" min="0" step="0.1">
+            </div>
+            <div class="form-group">
+              <label style="color:var(--fat)">F 脂質 g</label>
+              <input type="number" id="re-fat" placeholder="0" min="0" step="0.1">
+            </div>
+            <div class="form-group">
+              <label style="color:var(--carb)">C 炭水化物 g</label>
+              <input type="number" id="re-carbs" placeholder="0" min="0" step="0.1">
+            </div>
+            <div class="form-group">
+              <label style="color:var(--kcal)">kcal</label>
+              <input type="number" id="re-calories" placeholder="0" min="0" step="1">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>タグ（カンマ区切り）</label>
+          <input type="text" id="re-tags" placeholder="和食, 簡単...">
+        </div>
+
+        <div class="form-group">
+          <label>食材</label>
+          <div id="re-ings"></div>
+          <button type="button" class="btn btn-ghost btn-sm w100 mt8" id="re-add-ing">＋ 食材を追加</button>
+        </div>
+
+        <div class="form-group">
+          <label>手順（1行1ステップ）</label>
+          <textarea id="re-steps" rows="5" placeholder="野菜を切る&#10;フライパンで炒める&#10;水を加えて煮る"></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer" style="display:flex;gap:8px">
+      <button type="button" class="btn btn-danger w100" id="re-del-btn" style="display:none">削除</button>
+      <button type="button" class="btn btn-primary w100" id="re-save-btn">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ INGREDIENT PICKER MODAL ════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="ing-picker-modal" style="z-index:300">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <h2 style="margin:0">食材を選ぶ</h2>
+      <button class="btn btn-ghost btn-icon" data-close="ing-picker-modal">✕</button>
+    </div>
+    <div class="modal-inner">
+      <div class="search-wrap" style="margin-bottom:8px">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="ing-picker-search" placeholder="食材を検索..." inputmode="search">
+      </div>
+      <div class="cat-scroll" id="ing-picker-cats"></div>
+      <div id="ing-picker-list" style="display:flex;flex-direction:column;gap:6px;padding-bottom:16px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RECIPE DETAIL MODAL ═══════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="recipe-detail-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="text-align:right;margin-bottom:8px">
+      <button class="btn btn-ghost btn-icon" data-close="recipe-detail-modal">✕</button>
+    </div>
+    <div class="modal-inner">
+      <div class="recipe-detail-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FREEZER ADD MODAL ═════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="freezer-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-shrink:0">
+      <h2 style="margin:0">冷凍庫に追加</h2>
+      <button class="btn btn-ghost btn-icon" data-close="freezer-modal">✕</button>
+    </div>
+    <div class="modal-inner">
+      <form id="freezer-form">
+        <div class="form-group">
+          <label>名前 *</label>
+          <input type="text" id="fm-name" placeholder="例: カレー">
+        </div>
+        <div class="row2">
+          <div class="form-group">
+            <label>絵文字</label>
+            <input type="text" id="fm-emoji" placeholder="🍛">
+          </div>
+          <div class="form-group">
+            <label>数量</label>
+            <input type="number" id="fm-qty" value="1" min="1">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="form-group">
+            <label>段（1=最上段）</label>
+            <select id="fm-drawer">
+              <option value="1">1段目（最上段）</option>
+              <option value="2">2段目（上段）</option>
+              <option value="3">3段目（中段）</option>
+              <option value="4">4段目（下段）</option>
+              <option value="5">5段目（最下段）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>冷凍日</label>
+            <input type="date" id="fm-date">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>メモ</label>
+          <input type="text" id="fm-note" placeholder="例: 2人前、甘口">
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary w100" id="freezer-save-btn">追加</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADD MEAL MODAL ════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="meal-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-shrink:0">
+      <h2 style="margin:0">食事を追加</h2>
+      <button class="btn btn-ghost btn-icon" data-close="meal-modal">✕</button>
+    </div>
+    <div class="modal-inner">
+      <form id="meal-form">
+        <div class="form-group">
+          <label>レシピから選ぶ（任意）</label>
+          <div class="cat-scroll meal-cat-scroll" style="margin-bottom:8px"></div>
+          <div id="meal-recipe-list" style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:6px"></div>
+          <div id="meal-selected-recipe" style="display:none;margin-top:6px;padding:8px 12px;background:var(--green-light);border-radius:8px;font-size:13px;font-weight:600;color:var(--green);display:flex;align-items:center;justify-content:space-between">
+            <span id="meal-selected-name"></span>
+            <button type="button" id="meal-clear-recipe" style="background:none;border:none;cursor:pointer;font-size:16px;color:var(--gray)">✕</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>食事タイミング</label>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="meal-time-btn active" data-mtime="朝食">🌅 朝食</button>
+            <button type="button" class="meal-time-btn" data-mtime="昼食">☀️ 昼食</button>
+            <button type="button" class="meal-time-btn" data-mtime="夕食">🌙 夕食</button>
+            <button type="button" class="meal-time-btn" data-mtime="その他">🍪 その他</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>料理名 *</label>
+          <input type="text" id="meal-name" placeholder="例: カレーライス">
+        </div>
+        <div class="form-group">
+          <label>人前数</label>
+          <input type="number" id="meal-servings" value="1" min="0.5" step="0.5">
+        </div>
+        <div class="form-group">
+          <label>栄養成分（自動入力されます）</label>
+          <div class="pfc-row">
+            <div class="form-group">
+              <label style="color:var(--prot)">P タンパク質 g</label>
+              <input type="number" id="meal-protein" placeholder="0" min="0" step="0.1">
+            </div>
+            <div class="form-group">
+              <label style="color:var(--fat)">F 脂質 g</label>
+              <input type="number" id="meal-fat" placeholder="0" min="0" step="0.1">
+            </div>
+            <div class="form-group">
+              <label style="color:var(--carb)">C 炭水化物 g</label>
+              <input type="number" id="meal-carbs" placeholder="0" min="0" step="0.1">
+            </div>
+            <div class="form-group">
+              <label style="color:var(--kcal)">kcal</label>
+              <input type="number" id="meal-calories" placeholder="0" min="0" step="1">
+            </div>
+          </div>
+          <p style="font-size:11px;color:var(--text-sub);margin-top:4px">レシピ選択後に人前数を変えると自動で再計算されます</p>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary w100" id="meal-save-btn">記録する</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TARGETS MODAL ═════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="targets-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-shrink:0">
+      <h2 style="margin:0">🎯 1日の目標設定</h2>
+      <button class="btn btn-ghost btn-icon" data-close="targets-modal">✕</button>
+    </div>
+    <div class="modal-inner">
+      <form id="targets-form">
+        <div class="pfc-row" style="gap:12px">
+          <div class="form-group">
+            <label style="color:var(--prot)">タンパク質 (g)</label>
+            <input type="number" id="tgt-protein" placeholder="120" min="0">
+          </div>
+          <div class="form-group">
+            <label style="color:var(--fat)">脂質 (g)</label>
+            <input type="number" id="tgt-fat" placeholder="60" min="0">
+          </div>
+          <div class="form-group">
+            <label style="color:var(--carb)">炭水化物 (g)</label>
+            <input type="number" id="tgt-carbs" placeholder="250" min="0">
+          </div>
+          <div class="form-group">
+            <label style="color:var(--kcal)">カロリー (kcal)</label>
+            <input type="number" id="tgt-calories" placeholder="2000" min="0">
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary w100" id="targets-save-btn">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ WEEK PLAN ADD MODAL ════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="week-plan-modal" style="z-index:300">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-shrink:0">
+      <h2 style="margin:0" id="wpm-title">献立を追加</h2>
+      <button class="btn btn-ghost btn-icon" data-close="week-plan-modal">✕</button>
+    </div>
+    <div class="modal-inner">
+      <div class="form-group">
+        <label>食事タイミング</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="meal-time-btn active" data-wpmtime="朝食">🌅 朝食</button>
+          <button type="button" class="meal-time-btn" data-wpmtime="昼食">☀️ 昼食</button>
+          <button type="button" class="meal-time-btn" data-wpmtime="夕食">🌙 夕食</button>
+          <button type="button" class="meal-time-btn" data-wpmtime="その他">🍪 その他</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>レシピから選ぶ</label>
+        <div class="cat-scroll wpm-cat-scroll" style="margin-bottom:8px"></div>
+        <div id="wpm-recipe-list" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:6px"></div>
+        <div id="wpm-selected" style="display:none;margin-top:8px;padding:8px 12px;background:var(--green-light);border-radius:8px;font-size:13px;font-weight:600;color:var(--green)"></div>
+      </div>
+      <div class="form-group">
+        <label>人前数</label>
+        <input type="number" id="wpm-servings" value="1" min="0.5" step="0.5">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary w100" id="wpm-save-btn">追加</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ COOK CONFIRM MODAL ═════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="cook-modal" style="z-index:300">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-shrink:0">
+      <h2 style="margin:0">🍳 何人前作りましたか？</h2>
+      <button class="btn btn-ghost btn-icon" data-close="cook-modal">✕</button>
+    </div>
+    <div class="modal-inner">
+      <p id="cook-modal-recipe-name" style="font-size:15px;font-weight:600;margin-bottom:16px"></p>
+      <div class="form-group">
+        <label>人前数</label>
+        <input type="number" id="cook-servings" value="1" min="0.5" step="0.5">
+      </div>
+      <div id="cook-preview" style="font-size:13px;color:var(--text-sub);background:var(--gray-light);border-radius:10px;padding:12px;margin-top:4px"></div>
+    </div>
+    <div class="modal-footer" style="display:flex;gap:8px">
+      <button type="button" class="btn btn-ghost w100" data-close="cook-modal">キャンセル</button>
+      <button type="button" class="btn btn-primary w100" id="cook-confirm-btn">在庫を減らす</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
