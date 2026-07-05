@@ -152,16 +152,17 @@ function renderIngredients() {
   const view = document.getElementById('ingredients-view');
 
   // category pills
-  const cats = ['all', ...CATS];
-  view.querySelector('.cat-scroll').innerHTML = cats.map(c =>
-    `<button class="cat-pill${c === ingCategory ? ' active' : ''}" data-cat="${c}">
-      ${c === 'all' ? '🍽️ すべて' : (CAT_EMOJI[c]||'') + ' ' + c}
-    </button>`
-  ).join('');
+  const lowCount = ingredients.filter(i => i.quantity <= (i.lowAlert || 1)).length;
+  const cats = ['all', 'low', ...CATS];
+  view.querySelector('.cat-scroll').innerHTML = cats.map(c => {
+    if (c === 'all') return `<button class="cat-pill${ingCategory === 'all' ? ' active' : ''}" data-cat="all">🍽️ すべて</button>`;
+    if (c === 'low') return `<button class="cat-pill low-pill${ingCategory === 'low' ? ' active' : ''}" data-cat="low">⚠️ 残り少ない${lowCount > 0 ? ` <span class="low-pill-badge">${lowCount}</span>` : ''}</button>`;
+    return `<button class="cat-pill${c === ingCategory ? ' active' : ''}" data-cat="${c}">${(CAT_EMOJI[c]||'') + ' ' + c}</button>`;
+  }).join('');
 
   // filter
   let list = ingredients.filter(i => {
-    const matchCat = ingCategory === 'all' || i.category === ingCategory;
+    const matchCat = ingCategory === 'all' || (ingCategory === 'low' ? i.quantity <= (i.lowAlert || 1) : i.category === ingCategory);
     const matchSearch = !ingSearch || i.name.includes(ingSearch);
     return matchCat && matchSearch;
   });

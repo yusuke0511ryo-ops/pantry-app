@@ -264,6 +264,10 @@ textarea { resize: none; min-height: 80px; }
 .meal-time-btn.active { background: var(--green); border-color: var(--green); color: var(--white); }
 
 /* Toast notification */
+.low-pill.active { background:var(--red) !important; border-color:var(--red) !important; color:#fff !important; }
+.low-pill-badge { display:inline-flex; align-items:center; justify-content:center; background:var(--red); color:#fff; font-size:10px; font-weight:700; border-radius:8px; padding:1px 5px; margin-left:3px; }
+.low-pill.active .low-pill-badge { background:#fff; color:var(--red); }
+
 #toast { position:fixed; bottom:calc(80px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%) translateY(20px); background:rgba(30,30,30,.92); color:#fff; font-size:13px; font-weight:600; padding:10px 18px; border-radius:20px; white-space:nowrap; max-width:90vw; text-align:center; pointer-events:none; opacity:0; transition:opacity .25s,transform .25s; z-index:9999; }
 #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 
